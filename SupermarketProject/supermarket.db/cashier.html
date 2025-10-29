@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supermarket POS</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        /* --- Global Styles & Background --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to right bottom, #e0f2f7, #c6e0e9);
+            /* Light blue gradient */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: url('https://source.unsplash.com/random/1600x900/?supermarket,aisle');
+            /* Random supermarket aisle image */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            /* Keeps background fixed on scroll */
+        }
+
+        /* --- Main Container --- */
+        .container {
+            max-width: 1000px;
+            /* Wider container */
+            width: 90%;
+            /* Responsive width */
+            margin: 40px auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            /* Slightly transparent white */
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            /* Stronger shadow */
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            /* Adjusted column ratio */
+            gap: 0;
+            /* No gap for cleaner division */
+            overflow: hidden;
+            /* Ensures rounded corners */
+        }
+
+        /* --- Panels --- */
+        .register {
+            padding: 40px;
+            background-color: #fcfcfc;
+            /* Slightly different background for register */
+        }
+
+        .summary {
+            padding: 40px;
+            background-color: #e9f7ef;
+            /* Light green background for summary */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            /* Pushes total to bottom */
+        }
+
+        /* --- Logo & Headings --- */
+        .logo {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #007bff;
+            /* Supermarket blue */
+            margin-bottom: 30px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* If you want to use an image logo instead: */
+        /*
+        .logo img {
+            max-width: 180px;
+            height: auto;
+            display: block;
+            margin: 0 auto 20px;
+        }
+        */
+
+        h1 {
+            font-size: 1.8em;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        /* --- Input Area --- */
+        .input-area {
+            display: flex;
+            margin-bottom: 25px;
+        }
+
+        #barcode-input {
+            flex-grow: 1;
+            padding: 14px;
+            font-size: 17px;
+            border: 1px solid #cceeff;
+            /* Lighter blue border */
+            border-radius: 8px 0 0 8px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        #barcode-input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        #add-button {
+            padding: 14px 25px;
+            font-size: 17px;
+            background-color: #28a745;
+            /* Green add button */
+            color: white;
+            border: none;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        #add-button:hover {
+            background-color: #218838;
+        }
+
+        /* --- Cart Items List --- */
+        #cart-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 450px;
+            /* Taller list */
+            overflow-y: auto;
+            border: 1px solid #eee;
+            /* Light border around list */
+            border-radius: 8px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            background-color: #fff;
+            transition: background-color 0.2s ease;
+        }
+
+        .cart-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-info {
+            flex-grow: 1;
+            margin-right: 15px;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .item-price {
+            font-size: 0.95em;
+            color: #777;
+            display: block;
+            margin-top: 3px;
+        }
+
+        /* --- Quantity Input --- */
+        .item-qty {
+            width: 60px;
+            /* Slightly wider */
+            padding: 8px;
+            margin-right: 15px;
+            text-align: center;
+            font-size: 1.05em;
+            font-weight: 600;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .item-qty:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        /* --- Delete Button --- */
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            /* Red delete button */
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            color: #c82333;
+        }
+
+        /* --- Summary Totals --- */
+        .summary-total {
+            margin-top: 30px;
+            border-top: 2px dashed #b1d8c8;
+            /* Light green dashed line */
+            padding-top: 25px;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.8em;
+            /* Larger total */
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .total-line span:last-child {
+            color: #28a745;
+            /* Green total price */
+        }
+
+        /* --- Checkout Button --- */
+        #checkout-button {
+            display: block;
+            /* Make it a block element */
+            width: 100%;
+            /* Full width */
+            padding: 15px 20px;
+            font-size: 1.4em;
+            background-color: #007bff;
+            /* Blue checkout button */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            margin-top: 30px;
+            /* Space from total */
+        }
+
+        #checkout-button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+            /* Slight lift effect */
+        }
+
+        #checkout-button:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="register">
+            <div class="logo">SuperPOS</div>
+            <h1>Cash Register</h1>
+
+            <div class="input-area">
+                <input type="text" id="barcode-input" placeholder="Scan or type barcode..." autocomplete="off">
+                <button id="add-button">Add</button>
+            </div>
+
+            <h2>Current Cart</h2>
+            <ul id="cart-items">
+            </ul>
+        </div>
+
+        <div class="summary">
+            <h2>Order Summary</h2>
+
+            <div class="summary-details">
+            </div>
+
+            <div class="summary-total">
+                <div class="total-line">
+                    <span>TOTAL</span>
+                    <span id="total-price">$0.00</span>
+                </div>
+                <button id="checkout-button">Proceed to Checkout</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- OUR FAKE DATABASE (for simplicity) ---
+        const productDatabase = {
+            "1001": { name: "Milk (1 Gallon)", price: 3.50 },
+            "1002": { name: "Bread (Loaf)", price: 2.25 },
+            "1003": { name: "Eggs (Dozen)", price: 2.75 },
+            "1004": { name: "Cereal (Box)", price: 4.10 },
+            "1005": { name: "Apples (Bag)", price: 5.00 },
+            "1006": { name: "Soda (2-Liter)", price: 1.99 },
+            "2001": { name: "Organic Bananas (per lb)", price: 0.79 },
+            "2002": { name: "Ground Beef (1lb)", price: 6.50 },
+            "2003": { name: "Canned Tomatoes", price: 1.20 }
+        };
+        // Added a few more items for variety!
+        // ---------------------------------
+
+        let cart = [];
+
+        // Get HTML elements
+        const barcodeInput = document.getElementById("barcode-input");
+        const addButton = document.getElementById("add-button");
+        const cartItemsList = document.getElementById("cart-items");
+        const totalPriceEl = document.getElementById("total-price");
+        const checkoutButton = document.getElementById("checkout-button"); // New button reference
+
+        // --- Add Item Function ---
+        function addItem() {
+            const barcode = barcodeInput.value.trim(); // .trim() removes any extra spaces
+
+            if (!barcode) { // Don't add if input is empty
+                return;
+            }
+
+            const product = productDatabase[barcode];
+
+            if (!product) {
+                alert("Error: Item not found!");
+                barcodeInput.value = "";
+                return;
+            }
+
+            let itemInCart = cart.find(item => item.barcode === barcode);
+
+            if (itemInCart) {
+                itemInCart.quantity++;
+            } else {
+                cart.push({
+                    barcode: barcode,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1
+                });
+            }
+
+            barcodeInput.value = "";
+            barcodeInput.focus();
+
+            renderCart();
+            calculateTotal();
+        }
+
+        // --- Render Cart Function ---
+        function renderCart() {
+            cartItemsList.innerHTML = "";
+
+            if (cart.length === 0) {
+                cartItemsList.innerHTML = '<li class="cart-item" style="justify-content: center; color:#888;">Cart is empty.</li>';
+                checkoutButton.disabled = true; // Disable checkout if cart is empty
+                checkoutButton.style.opacity = 0.6;
+            } else {
+                checkoutButton.disabled = false; // Enable if items are in cart
+                checkoutButton.style.opacity = 1;
+
+                cart.forEach(item => {
+                    const li = document.createElement("li");
+                    li.className = "cart-item";
+
+                    li.innerHTML = `
+                        <div class="item-info">
+                            <span class="item-name">${item.name}</span>
+                            <span class="item-price">$${item.price.toFixed(2)} each</span>
+                        </div>
+                        
+                        <input 
+                            type="number" 
+                            class="item-qty" 
+                            value="${item.quantity}" 
+                            min="1" 
+                            data-barcode="${item.barcode}"
+                        >
+                        
+                        <button class="delete-btn" data-barcode="${item.barcode}">X</button>
+                    `;
+
+                    cartItemsList.appendChild(li);
+                });
+            }
+        }
+
+        // --- Calculate Total Function ---
+        function calculateTotal() {
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+            });
+            totalPriceEl.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // --- Handle Cart Events (Delete/Quantity Change) ---
+        function handleCartEvents(event) {
+            const target = event.target;
+
+            // Handle Delete Button Click
+            if (target.classList.contains("delete-btn")) {
+                const barcodeToDelete = target.getAttribute("data-barcode");
+                cart = cart.filter(item => item.barcode !== barcodeToDelete);
+                renderCart();
+                calculateTotal();
+            }
+
+            // Handle Quantity Change
+            if (target.classList.contains("item-qty")) {
+                const barcode = target.dataset.barcode;
+                const newQuantity = parseInt(target.value);
+                const itemInCart = cart.find(item => item.barcode === barcode);
+
+                if (itemInCart) {
+                    if (newQuantity > 0) {
+                        itemInCart.quantity = newQuantity;
+                    } else {
+                        // If user types 0, remove the item
+                        cart = cart.filter(item => item.barcode !== barcode);
+                    }
+                }
+
+                renderCart(); // Re-render to show "Cart is empty" or update values
+                calculateTotal();
+            }
+        }
+
+        // --- Checkout Function ---
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                alert("Your cart is empty. Please add items before checking out.");
+                return;
+            }
+            const confirmCheckout = confirm(`Confirm checkout for a total of ${totalPriceEl.textContent}?`);
+            if (confirmCheckout) {
+                alert("Checkout successful! Thank you for your purchase.");
+                cart = []; // Clear the cart
+                renderCart(); // Update display
+                calculateTotal(); // Reset total
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        addButton.addEventListener("click", addItem);
+        barcodeInput.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                addItem();
+            }
+        });
+
+        cartItemsList.addEventListener("click", handleCartEvents);
+        cartItemsList.addEventListener("change", handleCartEvents);
+        checkoutButton.addEventListener("click", proceedToCheckout); // New listener for checkout
+
+        // Initial render to show empty cart message
+        renderCart();
+        calculateTotal();
+    </script>
+
+</body>
+
+</html>
